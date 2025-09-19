@@ -1,0 +1,93 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<section class="container">
+    <div class="grid" style="grid-template-columns: .9fr 1.1fr; gap:22px;">
+        <!-- Left: form -->
+        <div class="panel" style="padding:24px;">
+            <span class="badge">Join KOI Tourism</span>
+            <h1 class="m-0">Create account</h1>
+            <p class="mt-2" style="color:#cbd5e1;">Register to book tours, leave feedback, or manage your agency.</p>
+
+            <form asp-route-returnUrl="@Model.ReturnUrl" method="post" class="mt-3">
+                <div class="mt-2">
+                    <label asp-for="Input.FullName">Full name</label>
+                    <input asp-for="Input.FullName" />
+                    <span asp-validation-for="Input.FullName" class="error"></span>
+                </div>
+
+                <div class="mt-2">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="error"></span>
+                </div>
+
+                <div class="row mt-2">
+                    <div>
+                        <label asp-for="Input.Password"></label>
+                        <input asp-for="Input.Password" autocomplete="new-password" />
+                        <span asp-validation-for="Input.Password" class="error"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Input.ConfirmPassword"></label>
+                        <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="error"></span>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <label for="role">Choose role</label>
+                    <select id="role" name="role">
+                        <option value="Tourist">Tourist</option>
+                        <option value="Agency">Agency</option>
+                        <option value="Guide">Guide</option>
+                    </select>
+                    <small style="color:#94a3b8;">You can change roles later by contacting admin.</small>
+                </div>
+
+                <div class="inline-actions mt-4">
+                    <button type="submit" class="btn">Create account</button>
+                    <a class="btn ghost" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">I already have an account</a>
+                </div>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <hr class="mt-4" />
+                <form asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn secondary" name="provider" value="@provider.Name">
+                                Sign up with @provider.DisplayName
+                            </button>
+                        }
+                    </div>
+                </form>
+            }
+        </div>
+
+        <!-- Right: feature panel -->
+        <div class="panel" style="padding:24px;">
+            <h3 class="m-0">Why join?</h3>
+            <ul style="margin:12px 0 0 18px; color:#cbd5e1; line-height:1.7;">
+                <li>Book tours and manage your trips</li>
+                <li>Leave verified ratings and feedback</li>
+                <li>Agencies & guides can list and manage packages</li>
+            </ul>
+
+            <div class="grid cols-3 mt-4">
+                <div class="card"><div class="pad"><h3 class="m-0">Secure</h3><p class="mt-2">Protected with ASP.NET Identity.</p></div></div>
+                <div class="card"><div class="pad"><h3 class="m-0">Fast</h3><p class="mt-2">Smooth booking experience.</p></div></div>
+                <div class="card"><div class="pad"><h3 class="m-0">Flexible</h3><p class="mt-2">Choose your role and get started.</p></div></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

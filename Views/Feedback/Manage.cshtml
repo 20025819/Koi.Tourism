@@ -1,0 +1,42 @@
+﻿@model IEnumerable<Koi.Tourism.Models.Feedback>
+@{
+    ViewData["Title"] = "Manage Feedback";
+    var packageId = (int)ViewBag.PackageId;
+}
+<section class="container">
+    <div class="panel" style="padding:18px;">
+        <h1 class="m-0">Feedback</h1>
+        <p class="mt-2" style="color:#cbd5e1;">Approve or hide reviews for this tour package.</p>
+
+        @if (!Model.Any())
+        {
+            <div class="alert warn mt-3">No feedback yet for this package.</div>
+        }
+        else
+        {
+            <table>
+                <thead>
+                    <tr><th>Rating</th><th>Comments</th><th>Date</th><th>Visible</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td>@f.Rating/5</td>
+                            <td>@f.Comments</td>
+                            <td>@f.CreatedAt.ToLocalTime()</td>
+                            <td>@(f.Visible ? "Yes" : "No")</td>
+                            <td>
+                                <form asp-action="Toggle" method="post">
+                                    <input type="hidden" name="id" value="@f.FeedbackId" />
+                                    <input type="hidden" name="packageId" value="@packageId" />
+                                    <button class="btn">@((f.Visible) ? "Hide" : "Show")</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>

@@ -1,0 +1,40 @@
+@model Koi.Tourism.Models.Agency
+@{
+    ViewData["Title"] = "Create Agency";
+}
+
+<section class="container">
+    <span class="badge">Agency Dashboard</span>
+    <h1 class="m-0">Create Agency</h1>
+    <p class="mt-2" style="color:#cbd5e1;">Your agency profile appears on tour pages and helps tourists trust your brand.</p>
+
+    <div class="panel mt-4" style="padding:18px;">
+        <form method="post">
+            <div class="row">
+                <div>
+                    <label asp-for="Name">Agency Name</label>
+                    <input asp-for="Name" placeholder="e.g., WanderWorks Travel" />
+                    <span asp-validation-for="Name" class="error"></span>
+                </div>
+                <div>
+                    <label asp-for="LogoUrl">Logo URL (optional)</label>
+                    <input asp-for="LogoUrl" placeholder="https://example.com/logo.png" />
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <label asp-for="Description">Description</label>
+                <textarea asp-for="Description" rows="5" placeholder="Tell travelers what makes your agency special…"></textarea>
+            </div>
+
+            <div class="inline-actions mt-4">
+                <button class="btn">Create Agency</button>
+                <a class="btn ghost" asp-action="Index">Cancel</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

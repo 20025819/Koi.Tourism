@@ -1,0 +1,115 @@
+@model IEnumerable<Koi.Tourism.Models.TourPackage>
+@{
+    ViewData["Title"] = "KOI Tourism — Welcome To KOI Tour Project";
+}
+
+<section class="hero">
+    <div class="hero">
+        <div class="container">
+            <span class="badge">KOI Tourism</span>
+            <h1>Plan Less. Travel Better.</h1>
+            <p>
+                Smartly curated getaways — city breaks, nature retreats, and island escapes — with real-time capacity and easy booking.
+            </p>
+            <div class="cta">
+                <a class="btn" asp-controller="Tours" asp-action="Index">Explore tours</a>
+                <a class="btn ghost" asp-controller="Home" asp-action="About">How it works</a>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<section class="container">
+    <div class="section-head">
+        <h2 class="m-0">Featured Tours</h2>
+        <a class="link" asp-controller="TourPackages" asp-action="Index">Browse all</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="panel" style="padding:18px;">
+            <div class="alert warn">No packages yet. Run the seed to populate 12 tours.</div>
+        </div>
+    }
+    else
+    {
+        <div class="cards-grid">
+            @foreach (var p in Model)
+            {
+                var img = p.Images?.FirstOrDefault()?.Url ?? "/img/placeholder.jpg";
+                <a asp-controller="TourPackages" asp-action="Details" asp-route-id="@p.TourPackageId" class="tour-card">
+                    <div class="tour-media">
+                        <img src="@img" alt="@p.Title cover" loading="lazy" />
+                        <span class="chip">@p.Category?.Name</span>
+                    </div>
+                    <div class="tour-body">
+                        <h3 class="tour-title">@p.Title</h3>
+                        <p class="tour-desc">@p.Description</p>
+                        <div class="tour-meta">
+                            <span>@p.DurationDays day(s)</span>
+                            <span>From $@p.BasePrice</span>
+                        </div>
+                        <div class="tour-actions">
+                            <span class="btn ghost">View details</span>
+                            <span class="btn">Book now</span>
+                        </div>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+
+    <!-- Popular strip -->
+    @if (ViewBag.Popular != null)
+    {
+        <h3 class="mt-6">Popular Now</h3>
+        <div class="cards-grid">
+            @foreach (var p in (IEnumerable<Koi.Tourism.Models.TourPackage>)ViewBag.Popular)
+            {
+                var img = p.Images?.FirstOrDefault()?.Url ?? "/img/placeholder.jpg";
+                <a asp-controller="TourPackages" asp-action="Details" asp-route-id="@p.TourPackageId" class="tour-card">
+                    <div class="tour-media"><img src="@img" /><span class="chip">Popular</span></div>
+                    <div class="tour-body"><h3 class="tour-title">@p.Title</h3></div>
+                </a>
+            }
+        </div>
+    }
+
+    <!-- Starting Soon strip -->
+    @if (ViewBag.Upcoming != null)
+    {
+        <h3 class="mt-6">Starting Soon</h3>
+        <div class="cards-grid">
+            @foreach (var s in (IEnumerable<Koi.Tourism.Models.TourSlot>)ViewBag.Upcoming)
+            {
+                var p = s.TourPackage;
+                var img = p.Images?.FirstOrDefault()?.Url ?? "/img/placeholder.jpg";
+                <a asp-controller="TourPackages" asp-action="Details" asp-route-id="@p.TourPackageId" class="tour-card">
+                    <div class="tour-media"><img src="@img" /><span class="chip">@s.StartDate.ToShortDateString()</span></div>
+                    <div class="tour-body"><h3 class="tour-title">@p.Title</h3></div>
+                </a>
+            }
+        </div>
+    }
+
+    <!-- Group Details table (replace with real IDs/names) -->
+    <div class="panel mt-6" style="padding:16px;">
+        <h3 class="m-0">Group Details</h3>
+        <table class="mt-2">
+            <thead>
+                <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>20025819</td><td>Pritana Tamang</td></tr>
+                <tr><td>20031135</td><td>Chetan Bhatta</td></tr>
+                <tr><td>20026966</td><td>John Shrestha</td></tr>
+                <tr><td>20028806</td><td>Biki Man Shrestha</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>

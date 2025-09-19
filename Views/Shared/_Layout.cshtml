@@ -1,0 +1,59 @@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Koi.Tourism.Models.ApplicationUser> SignInManager
+@inject UserManager<Koi.Tourism.Models.ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - KOI Tourism</title>
+
+    <!-- CSS (Bootstrap first, then your site styles) -->
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    <!-- Optional: favicon -->
+    <link rel="icon" type="image/png" href="~/favicon.png" />
+</head>
+
+<body class="theme-dark">
+    <!-- Navbar -->
+    <nav class="koi-nav">
+        <div class="wrap">
+            <a class="koi-brand" asp-controller="Home" asp-action="Index">KOI Tourism</a>
+
+            <div class="koi-links">
+                <a class="koi-link" asp-controller="TourPackages" asp-action="Index">Tours</a>
+                <a class="koi-link" asp-controller="Bookings" asp-action="My">My Bookings</a>
+                <a class="koi-link" asp-controller="Reports" asp-action="BookingActivity">Reports</a>
+
+                @if (User.IsInRole("Agency") || User.IsInRole("Admin"))
+                {
+                    <a class="koi-link" asp-controller="Agencies" asp-action="Create">My Agency</a>
+                }
+
+                @await Html.PartialAsync("_LoginPartial")
+
+                <!-- Tiny theme toggle (optional) -->
+                <button type="button" class="theme-toggle" onclick="toggleTheme()">Theme</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <main class="container">
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© @DateTime.UtcNow.Year KOI Tourism • Designed with 💜 for style</p>
+    </footer>
+
+    <!-- JS (Bootstrap -> your scripts) -->
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/theme-toggle.js" asp-append-version="true"></script>
+    <script src="~/js/slider.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

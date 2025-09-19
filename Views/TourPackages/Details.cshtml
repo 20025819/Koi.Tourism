@@ -1,0 +1,162 @@
+@model Koi.Tourism.Models.TourPackage
+@{
+    ViewData["Title"] = Model.Title;
+    var heroImg = Model.Images.FirstOrDefault()?.Url
+        ?? "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1600&auto=format&fit=crop";
+}
+
+<!-- Hero Banner -->
+<section class="container">
+    <div class="card" style="overflow:hidden;">
+        <img src="@heroImg" alt="@Model.Title" style="height:380px; width:100%; object-fit:cover;">
+        <div class="pad" style="display:grid; gap:14px;">
+            <div class="inline-actions" style="justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+                <div>
+                    <span class="badge">Curated experience</span>
+                    <h1 class="m-0" style="margin-top:6px;">@Model.Title</h1>
+                    <div class="meta mt-2">
+                        <span>@(Model.Category?.Name ?? "Uncategorized")</span> •
+                        <span>@Model.DurationDays days</span> •
+                        <span>Max @Model.GroupSizeLimit guests</span> •
+                        <span>From @Model.BasePrice.ToString("C")</span>
+                    </div>
+                </div>
+                <div class="inline-actions">
+                    <a class="btn secondary" asp-controller="TourPackages" asp-action="Index">Back to Tours</a>
+                    @if (User.IsInRole("Agency") || User.IsInRole("Admin"))
+                    {
+                        <a class="btn ghost" asp-action="Manage" asp-route-id="@Model.TourPackageId">Manage Package</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Content -->
+<div class="container mt-4 grid" style="grid-template-columns: 2fr 1fr;">
+    <!-- Left: About + Gallery + Slots -->
+    <div class="grid" style="grid-template-columns:1fr; gap:16px;">
+        <!-- About -->
+        <div class="panel" style="padding:18px;">
+            <h2 class="m-0">About this tour</h2>
+            <p class="mt-2" style="color:#cbd5e1;">@Model.Description</p>
+            <div class="hero-list mt-3">
+                <span class="badge">Flexible dates</span>
+                <span class="badge">Verified agency</span>
+                <span class="badge">Easy booking</span>
+            </div>
+        </div>
+
+        <!-- Gallery -->
+        <div class="panel" style="padding:18px;">
+            <h3 class="m-0">Photo gallery</h3>
+            @if (Model.Images.Any())
+            {
+                <div class="grid cols-3 mt-3">
+                    @foreach (var img in Model.Images)
+                    {
+                        <img src="@img.Url" alt="Photo" style="width:100%; height:160px; object-fit:cover; border-radius:12px;">
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="mt-3" style="color:#cbd5e1;">No images uploaded yet.</p>
+            }
+        </div>
+
+        <!-- Slots & Booking -->
+        <div class="panel" style="padding:18px;">
+            <div class="inline-actions" style="justify-content:space-between; align-items:center;">
+                <h3 class="m-0">Available dates</h3>
+                <span class="badge">Live capacity</span>
+            </div>
+
+            @if (Model.Slots.Any())
+            {
+                <table class="group mt-3">
+                    <thead>
+                        <tr>
+                            <th>Start</th>
+                            <th>End</th>
+                            <th>Capacity</th>
+                            <th>Price</th>
+                            <th style="width:220px;">Book</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Slots.OrderBy(x => x.StartDate))
+                        {
+                            <tr>
+                                <td>@s.StartDate.ToShortDateString()</td>
+                                <td>@s.EndDate.ToShortDateString()</td>
+                                <td>@s.Capacity</td>
+                                <td>@s.Price.ToString("C")</td>
+                                <td>
+                                    <form asp-controller="Bookings" asp-action="Create" method="post" class="inline-actions" style="gap:8px;">
+                                        <input type="hidden" name="tourSlotId" value="@s.TourSlotId" />
+                                        <input type="number" name="quantity" min="1" max="@s.Capacity" value="1" style="max-width:90px;">
+                                        <button class="btn">Book Now</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert danger mt-3">@TempData["Error"]</div>
+                }
+            }
+            else
+            {
+                <div class="alert warn mt-3">No slots available yet. Please check back later.</div>
+            }
+        </div>
+    </div>
+
+    <!-- Right: Quick facts / Agency card -->
+    <aside class="grid" style="grid-template-columns:1fr; gap:16px;">
+        <div class="panel" style="padding:18px;">
+            <h3 class="m-0">Quick facts</h3>
+            <ul style="margin:12px 0 0 18px; color:#cbd5e1; line-height:1.7;">
+                <li>Duration: <strong>@Model.DurationDays days</strong></li>
+                <li>Group size limit: <strong>@Model.GroupSizeLimit</strong></li>
+                <li>Base price: <strong>@Model.BasePrice.ToString("C")</strong></li>
+                <li>Category: <strong>@(Model.Category?.Name ?? "—")</strong></li>
+            </ul>
+        </div>
+
+        <div class="panel" style="padding:18px;">
+            <h3 class="m-0">Offered by</h3>
+            @if (Model.Agency != null)
+            {
+                <div class="inline-actions mt-2">
+                    <div class="logo" style="width:42px;height:42px;border-radius:10px;"></div>
+                    <div>
+                        <strong>@Model.Agency.Name</strong><br />
+                        <span style="color:#cbd5e1;">Trusted partner</span>
+                    </div>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(Model.Agency.Description))
+                {
+                    <p class="mt-3" style="color:#cbd5e1;">@Model.Agency.Description</p>
+                }
+            }
+            else
+            {
+                <p class="mt-2" style="color:#cbd5e1;">Agency information not available.</p>
+            }
+        </div>
+
+        <div class="panel" style="padding:18px;">
+            <h3 class="m-0">Need help?</h3>
+            <p class="mt-2" style="color:#cbd5e1;">Sign in to message the agency or contact support.</p>
+            <div class="inline-actions">
+                <a class="btn ghost" asp-area="Identity" asp-page="/Account/Login">Sign In</a>
+                <a class="btn secondary" asp-area="Identity" asp-page="/Account/Register">Create Account</a>
+            </div>
+        </div>
+    </aside>
+</div>

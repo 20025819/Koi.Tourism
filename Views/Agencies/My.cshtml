@@ -1,0 +1,49 @@
+@model IEnumerable<Koi.Tourism.Models.Agency>
+@{
+    ViewData["Title"] = "My Agencies";
+}
+
+<section class="container">
+    <div class="inline-actions" style="justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+            <span class="badge">Agency Dashboard</span>
+            <h1 class="m-0">My Agencies</h1>
+            <p class="mt-2" style="color:#cbd5e1;">Manage your brand profile and create tour packages.</p>
+        </div>
+        <a class="btn" asp-action="Create">Create New Agency</a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="panel mt-4" style="padding:18px;">
+            <div class="alert warn">You don’t own any agencies yet.</div>
+        </div>
+    }
+    else
+    {
+        <div class="grid cols-3 mt-4">
+            @foreach (var a in Model)
+            {
+                <div class="card">
+                    <div class="pad">
+                        <div class="inline-actions" style="gap:12px;">
+                            <div class="logo" style="width:42px;height:42px;border-radius:10px;"></div>
+                            <div>
+                                <h3 class="m-0">@a.Name</h3>
+                                <small style="color:#94a3b8;">Your agency</small>
+                            </div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(a.Description))
+                        {
+                            <p class="mt-3" style="color:#cbd5e1;">@a.Description</p>
+                        }
+                        <div class="inline-actions mt-2">
+                            <a class="btn secondary" asp-controller="TourPackages" asp-action="Index" asp-route-q="@a.Name">Find Packages</a>
+                            <a class="btn ghost" asp-controller="TourPackages" asp-action="Index">Create Packages (scaffold)</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

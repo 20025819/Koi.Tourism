@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Identity
+@using Koi.Tourism.Models
+@inject SignInManager<ApplicationUser> SignInManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <div class="user-chip">
+        <span class="user-name">@User.Identity?.Name</span>
+        <form asp-area="Identity"
+              asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action("Index", "Home")"
+              method="post">
+            <button type="submit" class="btn-logout">Logout</button>
+        </form>
+    </div>
+}
+else
+{
+    <a class="koi-link" asp-area="Identity" asp-page="/Account/Login">Login</a>
+    <a class="koi-link" asp-area="Identity" asp-page="/Account/Register">Register</a>
+}

@@ -1,0 +1,76 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="container">
+    <div class="grid" style="grid-template-columns:1.2fr .8fr; gap:22px;">
+        <!-- Left: promo / brand -->
+        <div class="panel" style="padding:24px;">
+            <span class="badge">Welcome back</span>
+            <h1 class="m-0" style="margin-top:6px;">Sign in to <strong>KOI Tourism</strong></h1>
+            <p class="mt-2" style="color:#cbd5e1;">
+                Access your bookings, manage tours, and explore new adventures. Your journey continues here.
+            </p>
+
+            <div class="grid cols-3 mt-4">
+                <div class="card"><div class="pad"><h3 class="m-0">Secure</h3><p class="mt-2">Role-based access with Identity.</p></div></div>
+                <div class="card"><div class="pad"><h3 class="m-0">Instant</h3><p class="mt-2">Real-time availability & bookings.</p></div></div>
+                <div class="card"><div class="pad"><h3 class="m-0">Trusted</h3><p class="mt-2">Verified agencies & guides.</p></div></div>
+            </div>
+        </div>
+
+        <!-- Right: sign-in form -->
+        <div class="panel" style="padding:24px;">
+            <h2 class="m-0">@ViewData["Title"]</h2>
+            <p class="mt-2" style="color:#cbd5e1;">Use your email and password to continue.</p>
+
+            <form id="account" method="post" class="mt-3">
+                <div class="mt-2">
+                    <label asp-for="Input.Email"></label>
+                    <input asp-for="Input.Email" autocomplete="username" />
+                    <span asp-validation-for="Input.Email" class="error"></span>
+                </div>
+                <div class="mt-2">
+                    <label asp-for="Input.Password"></label>
+                    <input asp-for="Input.Password" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password" class="error"></span>
+                </div>
+
+                <div class="mt-2" style="display:flex; align-items:center; gap:10px;">
+                    <input class="form-check-input" asp-for="Input.RememberMe" style="width:auto;" />
+                    <label asp-for="Input.RememberMe" class="form-check-label" style="margin:0;">Remember me</label>
+                </div>
+
+                <div class="inline-actions mt-4">
+                    <button id="login-submit" type="submit" class="btn">Sign in</button>
+                    <a class="btn ghost" asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create account</a>
+                </div>
+
+                <div class="mt-3" style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a id="forgot-password" asp-page="./ForgotPassword" class="btn ghost">Forgot password?</a>
+                </div>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <hr class="mt-4" />
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        @foreach (var provider in Model.ExternalLogins!)
+                        {
+                            <button type="submit" class="btn secondary" name="provider" value="@provider.Name">
+                                Continue with @provider.DisplayName
+                            </button>
+                        }
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,216 @@
+﻿@model Koi.Tourism.Models.TourPackage
+@{
+    ViewData["Title"] = "Manage " + Model.Title;
+
+    int bookedForSlot(Koi.Tourism.Models.TourSlot s)
+        => (s.Bookings?.Sum(b => b.Quantity)) ?? 0;
+
+    int leftForSlot(Koi.Tourism.Models.TourSlot s)
+        => Math.Max(0, s.Capacity - bookedForSlot(s));
+}
+
+<section class="container">
+    <!-- Header + quick actions -->
+    <div class="inline-actions" style="justify-content:space-between; align-items:flex-end; flex-wrap:wrap;">
+        <div>
+            <span class="badge">Agency Dashboard</span>
+            <h1 class="m-0">Manage: @Model.Title</h1>
+            <p class="mt-2" style="color:#cbd5e1;">
+                Add slots, upload images, and review availability & bookings.
+            </p>
+        </div>
+        <div class="inline-actions" style="gap:10px;">
+            <a class="btn ghost" asp-controller="Feedback" asp-action="Manage" asp-route-packageId="@Model.TourPackageId">
+                Manage Feedback
+            </a>
+            <a class="btn secondary" asp-controller="TourPackages" asp-action="Details" asp-route-id="@Model.TourPackageId">
+                View Public Page
+            </a>
+        </div>
+    </div>
+
+    @* flash messages *@
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert ok mt-3">@TempData["Ok"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert warn mt-3">@TempData["Error"]</div>
+    }
+
+    <!-- Two-column forms -->
+    <div class="grid mt-4" style="grid-template-columns:1fr 1fr; gap:22px;">
+        <!-- Add Slot -->
+        <div class="panel" style="padding:18px;">
+            <h3 class="m-0">Add Slot</h3>
+            <form method="post" asp-action="AddSlot" asp-route-id="@Model.TourPackageId" class="mt-3">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div>
+                        <label>Start Date</label>
+                        <input type="date" name="startDate" required />
+                    </div>
+                    <div>
+                        <label>End Date</label>
+                        <input type="date" name="endDate" required />
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div>
+                        <label>Capacity</label>
+                        <input type="number" name="capacity" min="1" required />
+                    </div>
+                    <div>
+                        <label>Price</label>
+                        <input type="number" step="0.01" name="price" min="0" required />
+                    </div>
+                </div>
+                <button class="btn mt-3">Add Slot</button>
+            </form>
+        </div>
+
+        <!-- Add Image -->
+        <div class="panel" style="padding:18px;">
+            <h3 class="m-0">Add Image</h3>
+            <form method="post" asp-action="AddImage" asp-route-id="@Model.TourPackageId" class="mt-3">
+                @Html.AntiForgeryToken()
+                <label>Image URL</label>
+                <input type="url" name="url" required placeholder="https://…" />
+                <button class="btn mt-3">Add Image</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Slots List -->
+    <div class="panel mt-6" style="padding:18px;">
+        <h3 class="m-0">Current Slots</h3>
+        @if (Model.Slots != null && Model.Slots.Any())
+        {
+            <table class="group mt-3">
+                <thead>
+                    <tr>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Capacity</th>
+                        <th>Booked</th>
+                        <th>Left</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Slots.OrderBy(x => x.StartDate))
+                    {
+                        var booked = bookedForSlot(s);
+                        var left = leftForSlot(s);
+                        <tr>
+                            <td>@s.StartDate.ToShortDateString()</td>
+                            <td>@s.EndDate.ToShortDateString()</td>
+                            <td>@s.Capacity</td>
+                            <td>@booked</td>
+                            <td>@left</td>
+                            <td>@s.Price.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <p class="mt-2" style="color:#94a3b8;">
+                Tip: Booked/Left counts require including <code>Bookings</code> when loading slots.
+                Ensure controller uses: <code>.Include(p =&gt; p.Slots).ThenInclude(s =&gt; s.Bookings)</code>.
+            </p>
+        }
+        else
+        {
+            <div class="alert warn mt-3">No slots have been added yet.</div>
+        }
+    </div>
+
+    <!-- Images List -->
+    <div class="panel mt-6" style="padding:18px;">
+        <h3 class="m-0">Images</h3>
+        @if (Model.Images != null && Model.Images.Any())
+        {
+            <div class="grid cols-3 mt-3">
+                @foreach (var img in Model.Images)
+                {
+                    <img src="@img.Url" alt="Photo" style="width:100%; height:160px; object-fit:cover; border-radius:12px;">
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert warn mt-3">No images uploaded yet.</div>
+        }
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="panel mt-6" style="padding:18px;">
+        <h3 class="m-0">Recent Bookings</h3>
+        @if (Model.Slots != null && Model.Slots.Any(s => (s.Bookings?.Any() ?? false)))
+        {
+            <table class="group mt-3">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Slot</th>
+                        <th>Qty</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th style="width:260px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model.Slots
+                                    .OrderByDescending(x => x.StartDate)
+                                    .Where(x => x.Bookings != null && x.Bookings.Any()))
+                    {
+                        foreach (var b in s.Bookings
+                        .OrderByDescending(x => x.CreatedAt))
+                        {
+                            var paymentLabel = (b.Payment == null) ? "Unpaid" : b.Payment.Status.ToString();
+                            var defaultAmount = (decimal)(s.Price * b.Quantity);
+
+                            <tr>
+                                <td>@b.CreatedAt.ToLocalTime()</td>
+                                <td>
+                                    @if (b.User != null)
+                                    {
+                                        @b.User.FullName <text>(@b.User.Email)</text>
+                                    }
+                                    else
+                                    {
+                                        <em>Unknown</em>
+                                    }
+                                </td>
+                                <td>@s.StartDate.ToShortDateString() → @s.EndDate.ToShortDateString()</td>
+                                <td>@b.Quantity</td>
+                                <td>@b.Status</td>
+                                <td>@paymentLabel</td>
+                                <td>
+                                    @if (b.Status == Koi.Tourism.Models.BookingStatus.Pending)
+                                    {
+                                        <form asp-controller="Bookings" asp-action="MarkPaid" method="post" class="inline-actions">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@b.BookingId" />
+                                            <input type="number" name="amount" step="0.01" min="0" value="@defaultAmount" style="width:110px;" />
+                                            <button class="btn">Mark Paid</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge">No action</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert warn mt-3">No bookings yet for this package.</div>
+        }
+    </div>
+</section>

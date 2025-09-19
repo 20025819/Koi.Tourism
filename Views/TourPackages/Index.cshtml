@@ -1,0 +1,81 @@
+@model IEnumerable<Koi.Tourism.Models.TourPackage>
+@{
+    ViewData["Title"] = "Browse Tours";
+}
+
+<section class="hero container">
+    <div class="copy">
+        <span class="badge">Find your trip</span>
+        <h1>All Tours &amp; Packages</h1>
+        <p>Browse curated adventures from agencies and guides. Filter, explore and book instantly.</p>
+
+        <form method="get" class="search mt-3">
+            <input type="text" name="q" placeholder="Search tours by keyword…" value="@(Context.Request.Query["q"])" />
+            <select name="categoryId">
+                <option value="">All Categories</option>
+                <option value="1">Adventure</option>
+                <option value="2">City</option>
+                <option value="3">Nature</option>
+            </select>
+            <button class="btn">Search</button>
+        </form>
+    </div>
+</section>
+
+<div class="container mt-4">
+    @if (!Model.Any())
+    {
+        <div class="alert warn">No tours match your search. Try another keyword or category.</div>
+    }
+    else
+    {
+        <!-- switched to your new grid -->
+        <div class="tour-grid">
+            @foreach (var p in Model)
+            {
+                // Resolve the first image:
+                var raw = p.Images?.FirstOrDefault()?.Url;
+                var img = string.IsNullOrWhiteSpace(raw)
+                ? Url.Content("~/images/placeholder.jpg")
+                : (raw.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? raw : Url.Content(raw));
+
+                <div class="tour-card">
+                    <div class="tour-media">
+                        <img src="@img" alt="@p.Title" />
+                    </div>
+
+                    <div class="content">
+                        <h3>@p.Title</h3>
+
+                        <p>
+                            @{
+                                var d = p.Description ?? "";
+                                var shortDesc = d.Length > 140 ? d.Substring(0, 140) + "…" : d;
+                            }
+                            @shortDesc
+                        </p>
+
+                        <div class="meta">
+                            <span>$@p.BasePrice</span>
+                            <span>@p.DurationDays day(s)</span>
+                            <span>Max @p.GroupSizeLimit</span>
+                        </div>
+
+                        <div class="buttons">
+                            <a class="btn" asp-action="Details" asp-route-id="@p.TourPackageId">Details</a>
+
+                            @if (User.IsInRole("Agency") || User.IsInRole("Admin"))
+                            {
+                                <a class="btn ghost" asp-action="Manage" asp-route-id="@p.TourPackageId">Manage</a>
+                            }
+                            else
+                            {
+                                <a class="btn book" asp-controller="Bookings" asp-action="Create" asp-route-id="@p.TourPackageId">Book</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

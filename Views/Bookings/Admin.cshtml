@@ -1,0 +1,112 @@
+﻿@model IEnumerable<Koi.Tourism.Models.Booking>
+@using Koi.Tourism.Models
+@{
+    ViewData["Title"] = "Bookings";
+    string current = (ViewBag.Filter as string ?? "pending").ToLowerInvariant();
+    string cls(string k) => current == k ? "btn" : "btn ghost";
+}
+
+<section class="container">
+    <div class="inline-actions" style="justify-content:space-between; align-items:center;">
+        <div>
+            <span class="badge">Admin</span>
+            <h1 class="m-0">Bookings</h1>
+            <p class="mt-2" style="color:#cbd5e1;">Review requests, confirm payments, complete tours.</p>
+        </div>
+        <div class="inline-actions" style="gap:8px;">
+            <a class="@cls("pending")" asp-action="Admin" asp-route-filter="pending">Pending</a>
+            <a class="@cls("confirmed")" asp-action="Admin" asp-route-filter="confirmed">Confirmed</a>
+            <a class="@cls("completed")" asp-action="Admin" asp-route-filter="completed">Completed</a>
+            <a class="@cls("all")" asp-action="Admin" asp-route-filter="all">All</a>
+        </div>
+    </div>
+
+    @if (TempData["Ok"] != null)
+    {
+        <div class="alert ok mt-3">@TempData["Ok"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert warn mt-3">@TempData["Error"]</div>
+    }
+
+    <div class="panel mt-3" style="padding:18px;">
+        @if (!Model.Any())
+        {
+            <div class="alert warn">No bookings found for this filter.</div>
+        }
+        else
+        {
+            <table class="group">
+                <thead>
+                    <tr>
+                        <th>Placed</th>
+                        <th>Customer</th>
+                        <th>Package / Slot</th>
+                        <th>Qty</th>
+                        <th>Status</th>
+                        <th>Payment</th>
+                        <th style="width:280px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var b in Model)
+                    {
+                        var slot = b.TourSlot;
+                        var pkg = slot?.TourPackage;
+                        decimal slotPrice = slot?.Price ?? 0m;
+                        decimal amount = slotPrice * b.Quantity;
+
+                        <tr>
+                            <td>@b.CreatedAt.ToLocalTime()</td>
+                            <td>@(b.User?.DisplayName ?? "User")</td>
+                            <td>
+                                <div>@(pkg?.Title ?? "Package")</div>
+                                <small style="color:#94a3b8;">
+                                    @(slot?.StartDate.ToShortDateString() ?? "-") → @(slot?.EndDate.ToShortDateString() ?? "-")
+                                </small>
+                            </td>
+                            <td>@b.Quantity</td>
+                            <td><span class="badge">@b.Status</span></td>
+                            <td>
+                                @if (b.Payment == null)
+                                {
+                                    <span class="badge">Unpaid</span>
+                                }
+                                else
+                                {
+                                    <span class="badge">@b.Payment.Status</span>
+                                    @if (b.Payment.PaidAt.HasValue)
+                                    {
+                                        <small style="display:block; color:#94a3b8;">@b.Payment.PaidAt.Value.ToLocalTime()</small>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                <div class="inline-actions" style="gap:8px; flex-wrap:wrap;">
+                                    @if (b.Status == BookingStatus.Pending)
+                                    {
+                                        <form asp-action="MarkPaid" method="post" class="inline-actions">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@b.BookingId" />
+                                            <input type="number" name="amount" step="0.01" min="0" value="@amount" style="width:110px;" />
+                                            <button class="btn">Mark Paid & Confirm</button>
+                                        </form>
+                                    }
+                                    @if (b.Status == BookingStatus.Confirmed)
+                                    {
+                                        <form asp-action="Complete" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="bookingId" value="@b.BookingId" />
+                                            <button class="btn ghost">Mark Completed</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</section>
